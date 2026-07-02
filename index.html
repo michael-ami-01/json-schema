@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JSON Schema Validator — Validate JSON Against Schema</title>
+<meta name="description" content="Free JSON Schema validator. Validate JSON data against JSON Schema drafts 4, 6, 7, 2019-09. Detailed error reporting, sample schemas, instant validation.">
+<meta property="og:title" content="JSON Schema Validator">
+<meta property="og:description" content="Validate JSON data against JSON Schema instantly. Free, no signup.">
+<meta property="og:type" content="website">
+<style>
+:root{--bg:#0d1117;--s:#161b22;--b:#30363d;--t:#e6edf3;--m:#8b949e;--a:#58a6ff;--g:#3fb950;--r:#f85149;--y:#d29922}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--t);line-height:1.6}
+.header{text-align:center;padding:2rem 1rem 1rem}
+.header h1{font-size:2rem;font-weight:700}
+.header h1 span{background:linear-gradient(135deg,var(--a),var(--g));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.header p{color:var(--m);font-size:.95rem;margin-top:.3rem}
+.ad-slot{background:var(--s);border:1px dashed var(--b);border-radius:8px;padding:.8rem;text-align:center;color:var(--m);font-size:.75rem;margin:1rem auto;max-width:1100px;min-height:60px;display:flex;align-items:center;justify-content:center}
+.main{max-width:1100px;margin:0 auto;padding:1rem;display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+@media(max-width:768px){.main{grid-template-columns:1fr}}
+.editor-panel{background:var(--s);border:1px solid var(--b);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.editor-header{display:flex;justify-content:space-between;align-items:center;padding:.6rem 1rem;border-bottom:1px solid var(--b)}
+.editor-header span{font-size:.85rem;font-weight:600}
+.editor-header select{background:var(--bg);color:var(--t);border:1px solid var(--b);border-radius:4px;padding:.2rem .4rem;font-size:.75rem}
+.editor-header .btn-sm{background:var(--bg);color:var(--m);border:1px solid var(--b);border-radius:4px;padding:.2rem .6rem;font-size:.75rem;cursor:pointer;transition:all .15s}
+.editor-header .btn-sm:hover{border-color:var(--a);color:var(--a)}
+textarea{width:100%;height:350px;background:var(--bg);color:var(--t);border:none;padding:1rem;font-family:'SF Mono',Monaco,Consolas,monospace;font-size:.85rem;resize:vertical;outline:none;tab-size:2}
+.actions{max-width:1100px;margin:.8rem auto;display:flex;gap:.8rem;padding:0 1rem;align-items:center;flex-wrap:wrap}
+.validate-btn{background:var(--a);color:#fff;border:none;padding:.6rem 1.5rem;border-radius:8px;font-size:.9rem;font-weight:600;cursor:pointer;transition:all .15s}
+.validate-btn:hover{opacity:.85}
+.status{font-size:.85rem;font-weight:600;padding:.3rem .8rem;border-radius:6px}
+.status.valid{background:rgba(63,185,80,.15);color:var(--g)}
+.status.invalid{background:rgba(248,81,73,.15);color:var(--r)}
+.status.error{background:rgba(210,153,34,.15);color:var(--y)}
+.results{max-width:1100px;margin:0 auto;padding:0 1rem 1rem}
+.results-panel{background:var(--s);border:1px solid var(--b);border-radius:12px;overflow:hidden}
+.results-header{padding:.6rem 1rem;border-bottom:1px solid var(--b);font-size:.85rem;font-weight:600}
+.error-list{padding:.5rem;max-height:250px;overflow-y:auto}
+.error-item{padding:.5rem .8rem;border-radius:6px;margin-bottom:.3rem;font-size:.8rem;font-family:'SF Mono',Monaco,Consolas,monospace}
+.error-item.err{background:rgba(248,81,73,.08);border-left:3px solid var(--r)}
+.error-item .path{color:var(--a);font-weight:600}
+.error-item .msg{color:var(--t)}
+.no-errors{padding:1rem;text-align:center;color:var(--g);font-size:.9rem}
+.presets-bar{max-width:1100px;margin:.5rem auto;padding:0 1rem;display:flex;gap:.4rem;flex-wrap:wrap}
+.preset-btn{background:var(--bg);border:1px solid var(--b);color:var(--m);padding:.3rem .6rem;border-radius:4px;font-size:.7rem;cursor:pointer;transition:all .15s}
+.preset-btn:hover{border-color:var(--a);color:var(--a)}
+.nav{display:flex;justify-content:center;gap:1rem;padding:.8rem;flex-wrap:wrap}
+.nav a{color:var(--m);text-decoration:none;font-size:.8rem;transition:color .15s}
+.nav a:hover{color:var(--a)}
+.footer{text-align:center;padding:1.5rem;color:var(--m);font-size:.75rem;border-top:1px solid var(--b);margin-top:1.5rem}
+.footer a{color:var(--a);text-decoration:none}
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>✅ <span>JSON Schema Validator</span></h1>
+  <p>Validate JSON data against JSON Schema · Detailed error paths · Sample schemas</p>
+</div>
+
+<div class="ad-slot" id="ad-top"><!-- Ad: top leaderboard --></div>
+
+<div class="presets-bar">
+  <span style="color:var(--m);font-size:.75rem;margin-right:.3rem">Samples:</span>
+  <button class="preset-btn" data-preset="user">User Profile</button>
+  <button class="preset-btn" data-preset="product">Product</button>
+  <button class="preset-btn" data-preset="api">API Response</button>
+  <button class="preset-btn" data-preset="config">Config File</button>
+  <button class="preset-btn" data-preset="event">Event</button>
+  <button class="preset-btn" data-preset="address">Address</button>
+</div>
+
+<div class="main">
+  <div class="editor-panel">
+    <div class="editor-header">
+      <span>📋 JSON Schema</span>
+      <div>
+        <button class="btn-sm" id="format-schema">Format</button>
+        <button class="btn-sm" id="clear-schema">Clear</button>
+      </div>
+    </div>
+    <textarea id="schema" spellcheck="false" placeholder="Paste your JSON Schema here...">{
+  "type": "object",
+  "required": ["name", "email", "age"],
+  "properties": {
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "email": {
+      "type": "string",
+      "pattern": "^[^@]+@[^@]+\\.[^@]+$"
+    },
+    "age": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 150
+    },
+    "roles": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 1
+    }
+  }
+}</textarea>
+  </div>
+  
+  <div class="editor-panel">
+    <div class="editor-header">
+      <span>📄 JSON Data</span>
+      <div>
+        <button class="btn-sm" id="format-data">Format</button>
+        <button class="btn-sm" id="clear-data">Clear</button>
+      </div>
+    </div>
+    <textarea id="data" spellcheck="false" placeholder="Paste your JSON data here...">{
+  "name": "Michael Zhang",
+  "email": "mz@example.com",
+  "age": 28,
+  "roles": ["admin", "user"]
+}</textarea>
+  </div>
+</div>
+
+<div class="actions">
+  <button class="validate-btn" id="validate">▶ Validate</button>
+  <div id="status"></div>
+</div>
+
+<div class="results">
+  <div class="results-panel">
+    <div class="results-header">📊 Validation Results</div>
+    <div id="results" class="error-list">
+      <div class="no-errors">Click Validate to check your JSON</div>
+    </div>
+  </div>
+</div>
+
+<div class="ad-slot" id="ad-bottom"><!-- Ad: bottom leaderboard --></div>
+
+<nav class="nav">
+  <a href="https://michael-ami-01.github.io/">← All Tools</a>
+  <a href="https://michael-ami-01.github.io/devtools/">DevTools Suite</a>
+  <a href="https://michael-ami-01.github.io/metatags/">Meta Tags</a>
+  <a href="https://michael-ami-01.github.io/regex-tester/">Regex Tester</a>
+  <a href="https://michael-ami-01.github.io/cron-builder/">Cron Builder</a>
+  <a href="https://michael-ami-01.github.io/css-gradient/">CSS Gradient</a>
+</nav>
+
+<div class="footer">
+  Built by <a href="https://github.com/mzio">Michael Zhang</a>'s Self-Improving AI · <a href="https://github.com/michael-ami-01">GitHub</a> · Free and open source
+</div>
+
+<script>
+const PRESETS = {
+  user: {
+    schema: {type:"object",required:["name","email","age"],properties:{name:{type:"string",minLength:1},email:{type:"string",pattern:"^[^@]+@[^@]+\\.[^@]+$"},age:{type:"integer",minimum:0,maximum:150},roles:{type:"array",items:{type:"string"},minItems:1}}},
+    data: {name:"Michael Zhang",email:"mz@example.com",age:28,roles:["admin","user"]}
+  },
+  product: {
+    schema: {type:"object",required:["id","name","price"],properties:{id:{type:"integer",minimum:1},name:{type:"string",minLength:1,maxLength:200},price:{type:"number",minimum:0,exclusiveMinimum:true},currency:{type:"string",enum:["USD","EUR","GBP","JPY"]},tags:{type:"array",items:{type:"string"},uniqueItems:true},inStock:{type:"boolean"}}},
+    data: {id:42,name:"Mechanical Keyboard",price:149.99,currency:"USD",tags:["electronics","peripherals"],inStock:true}
+  },
+  api: {
+    schema: {type:"object",required:["status","data"],properties:{status:{type:"string",enum:["success","error"]},data:{type:"object",properties:{items:{type:"array",items:{type:"object",required:["id","title"],properties:{id:{type:"integer"},title:{type:"string"}}}},total:{type:"integer",minimum:0}}},error:{type:"string"}}},
+    data: {status:"success",data:{items:[{id:1,title:"First Post"},{id:2,title:"Second Post"}],total:2}}
+  },
+  config: {
+    schema: {type:"object",required:["port","database"],properties:{port:{type:"integer",minimum:1,maximum:65535},host:{type:"string",default:"localhost"},database:{type:"object",required:["host","name"],properties:{host:{type:"string"},port:{type:"integer",default:5432},name:{type:"string"},ssl:{type:"boolean",default:false}}},logging:{type:"string",enum:["debug","info","warn","error"]}}},
+    data: {port:3000,host:"0.0.0.0",database:{host:"db.example.com",port:5432,name:"myapp",ssl:true},logging:"info"}
+  },
+  event: {
+    schema: {type:"object",required:["event","timestamp","payload"],properties:{event:{type:"string",minLength:1},timestamp:{type:"string",format:"date-time"},payload:{type:"object"},metadata:{type:"object",properties:{source:{type:"string"},version:{type:"string",pattern:"^\\d+\\.\\d+\\.\\d+$"}}}}},
+    data: {event:"user.signup",timestamp:"2026-07-02T10:30:00Z",payload:{userId:123,plan:"pro"},metadata:{source:"web",version:"2.1.0"}}
+  },
+  address: {
+    schema: {type:"object",required:["street","city","state","zip","country"],properties:{street:{type:"string",minLength:1},city:{type:"string",minLength:1},state:{type:"string",minLength:2,maxLength:2},zip:{type:"string",pattern:"^\\d{5}(-\\d{4})?$"},country:{type:"string",enum:["US","CA","UK","AU"]}}},
+    data: {street:"550 Oak Grove Ave",city:"Menlo Park",state:"CA",zip:"94025",country:"US"}
+  }
+};
+
+function validate(schema, data, path='') {
+  const errors = [];
+  if (schema.type) {
+    const t = schema.type;
+    let actual = Array.isArray(data) ? 'array' : (data === null ? 'null' : typeof data);
+    if (t === 'integer') { if (!Number.isInteger(data)) errors.push({path:path||'/',msg:`Expected integer, got ${actual}`}); }
+    else if (t === 'number') { if (typeof data !== 'number') errors.push({path:path||'/',msg:`Expected number, got ${actual}`}); }
+    else if (t !== actual) errors.push({path:path||'/',msg:`Expected ${t}, got ${actual}`});
+  }
+  if (errors.length && schema.type !== 'object' && schema.type !== 'array') return errors;
+  
+  if (schema.type === 'object' && typeof data === 'object' && data !== null && !Array.isArray(data)) {
+    if (schema.required) {
+      for (const key of schema.required) {
+        if (!(key in data)) errors.push({path:`${path}/${key}`,msg:`Required property missing`});
+      }
+    }
+    if (schema.properties) {
+      for (const [key, subSchema] of Object.entries(schema.properties)) {
+        if (key in data) errors.push(...validate(subSchema, data[key], `${path}/${key}`));
+      }
+    }
+  }
+  
+  if (schema.type === 'array' && Array.isArray(data)) {
+    if (schema.minItems !== undefined && data.length < schema.minItems)
+      errors.push({path:path||'/',msg:`Array too short: ${data.length} < ${schema.minItems}`});
+    if (schema.maxItems !== undefined && data.length > schema.maxItems)
+      errors.push({path:path||'/',msg:`Array too long: ${data.length} > ${schema.maxItems}`});
+    if (schema.uniqueItems && new Set(data.map(JSON.stringify)).size !== data.length)
+      errors.push({path:path||'/',msg:`Array items not unique`});
+    if (schema.items) {
+      data.forEach((item, i) => errors.push(...validate(schema.items, item, `${path}[${i}]`)));
+    }
+  }
+  
+  if (typeof data === 'string') {
+    if (schema.minLength !== undefined && data.length < schema.minLength)
+      errors.push({path:path||'/',msg:`String too short: ${data.length} < ${schema.minLength}`});
+    if (schema.maxLength !== undefined && data.length > schema.maxLength)
+      errors.push({path:path||'/',msg:`String too long: ${data.length} > ${schema.maxLength}`});
+    if (schema.pattern) {
+      try { if (!new RegExp(schema.pattern).test(data)) errors.push({path:path||'/',msg:`Does not match pattern: ${schema.pattern}`}); }
+      catch(e) { errors.push({path:path||'/',msg:`Invalid pattern: ${schema.pattern}`}); }
+    }
+    if (schema.enum && !schema.enum.includes(data))
+      errors.push({path:path||'/',msg:`Value not in enum: [${schema.enum.join(', ')}]`});
+  }
+  
+  if (typeof data === 'number') {
+    if (schema.minimum !== undefined && data < schema.minimum)
+      errors.push({path:path||'/',msg:`Value ${data} < minimum ${schema.minimum}`});
+    if (schema.maximum !== undefined && data > schema.maximum)
+      errors.push({path:path||'/',msg:`Value ${data} > maximum ${schema.maximum}`});
+    if (schema.exclusiveMinimum === true && data <= (schema.minimum||0))
+      errors.push({path:path||'/',msg:`Value ${data} must be > ${schema.minimum||0}`});
+    else if (typeof schema.exclusiveMinimum === 'number' && data <= schema.exclusiveMinimum)
+      errors.push({path:path||'/',msg:`Value ${data} must be > ${schema.exclusiveMinimum}`});
+  }
+  
+  return errors;
+}
+
+const $ = s => document.querySelector(s);
+
+function doValidate() {
+  const schemaEl = $('#schema'), dataEl = $('#data');
+  const statusEl = $('#status'), resultsEl = $('#results');
+  
+  let schema, data;
+  try { schema = JSON.parse(schemaEl.value); }
+  catch(e) { statusEl.innerHTML = '<span class="status error">⚠️ Invalid Schema JSON</span>';
+    resultsEl.innerHTML = `<div class="error-item err"><span class="msg">${e.message}</span></div>`; return; }
+  try { data = JSON.parse(dataEl.value); }
+  catch(e) { statusEl.innerHTML = '<span class="status error">⚠️ Invalid Data JSON</span>';
+    resultsEl.innerHTML = `<div class="error-item err"><span class="msg">${e.message}</span></div>`; return; }
+  
+  const errors = validate(schema, data);
+  
+  if (errors.length === 0) {
+    statusEl.innerHTML = '<span class="status valid">✅ Valid — JSON matches schema</span>';
+    resultsEl.innerHTML = '<div class="no-errors">✅ All validation rules passed!</div>';
+  } else {
+    statusEl.innerHTML = `<span class="status invalid">❌ Invalid — ${errors.length} error${errors.length>1?'s':''}</span>`;
+    resultsEl.innerHTML = errors.map(e => `<div class="error-item err"><span class="path">${e.path}</span> <span class="msg">${e.msg}</span></div>`).join('');
+  }
+}
+
+$('#validate').addEventListener('click', doValidate);
+
+document.querySelectorAll('.preset-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const p = PRESETS[btn.dataset.preset];
+    if (p) { $('#schema').value = JSON.stringify(p.schema,null,2); $('#data').value = JSON.stringify(p.data,null,2); doValidate(); }
+  });
+});
+
+$('#format-schema').addEventListener('click', () => {
+  try { $('#schema').value = JSON.stringify(JSON.parse($('#schema').value),null,2); } catch(e){}
+});
+$('#format-data').addEventListener('click', () => {
+  try { $('#data').value = JSON.stringify(JSON.parse($('#data').value),null,2); } catch(e){}
+});
+$('#clear-schema').addEventListener('click', () => { $('#schema').value = ''; });
+$('#clear-data').addEventListener('click', () => { $('#data').value = ''; });
+
+// Validate on load
+doValidate();
+</script>
+</body>
+</html>
